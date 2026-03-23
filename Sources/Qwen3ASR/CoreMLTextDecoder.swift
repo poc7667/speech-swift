@@ -95,6 +95,7 @@ public class CoreMLTextDecoder {
     public static func fromPretrained(
         modelId: String = defaultModelId,
         computeUnits: MLComputeUnits = .all,
+        useBackgroundSession: Bool = false,
         progressHandler: ((Double, String) -> Void)? = nil
     ) async throws -> CoreMLTextDecoder {
         let cacheDir = try HuggingFaceDownloader.getCacheDirectory(for: modelId)
@@ -107,7 +108,8 @@ public class CoreMLTextDecoder {
                 "embedding.mlmodelc/**",
                 "decoder.mlmodelc/**",
                 "config.json",
-            ]
+            ],
+            useBackgroundSession: useBackgroundSession
         ) { fraction in
             progressHandler?(fraction * 0.8, "Downloading CoreML decoder...")
         }

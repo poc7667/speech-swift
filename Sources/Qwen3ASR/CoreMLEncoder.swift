@@ -46,6 +46,7 @@ public class CoreMLASREncoder {
     public static func fromPretrained(
         modelId: String = defaultModelId,
         computeUnits: MLComputeUnits = .all,
+        useBackgroundSession: Bool = false,
         progressHandler: ((Double, String) -> Void)? = nil
     ) async throws -> CoreMLASREncoder {
         let cacheDir = try HuggingFaceDownloader.getCacheDirectory(for: modelId)
@@ -54,7 +55,8 @@ public class CoreMLASREncoder {
         try await HuggingFaceDownloader.downloadWeights(
             modelId: modelId,
             to: cacheDir,
-            additionalFiles: ["encoder.mlmodelc/**", "config.json"]
+            additionalFiles: ["encoder.mlmodelc/**", "config.json"],
+            useBackgroundSession: useBackgroundSession
         ) { fraction in
             progressHandler?(fraction * 0.8, "Downloading CoreML encoder...")
         }
