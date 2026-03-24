@@ -282,11 +282,25 @@ public class CoreMLTextDecoder {
     public func audioEmbeddingFromMultiArray(_ embeddings: MLMultiArray, at index: Int) throws -> MLMultiArray {
         let hidden = embeddings.shape[2].intValue
         let result = try MLMultiArray(shape: [1, 1, hidden as NSNumber], dataType: .float32)
-        let srcPtr = embeddings.dataPointer.assumingMemoryBound(to: Float.self)
         let dstPtr = result.dataPointer.assumingMemoryBound(to: Float.self)
         let offset = index * hidden
-        for i in 0..<hidden {
-            dstPtr[i] = srcPtr[offset + i]
+
+        switch embeddings.dataType {
+        case .float16:
+            let srcPtr = embeddings.dataPointer.assumingMemoryBound(to: Float16.self)
+            for i in 0..<hidden {
+                dstPtr[i] = Float(srcPtr[offset + i])
+            }
+        case .float32:
+            let srcPtr = embeddings.dataPointer.assumingMemoryBound(to: Float.self)
+            for i in 0..<hidden {
+                dstPtr[i] = srcPtr[offset + i]
+            }
+        default:
+            let srcPtr = embeddings.dataPointer.assumingMemoryBound(to: Float.self)
+            for i in 0..<hidden {
+                dstPtr[i] = srcPtr[offset + i]
+            }
         }
         return result
     }
