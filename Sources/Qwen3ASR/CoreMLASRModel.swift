@@ -60,6 +60,7 @@ public class CoreMLASRModel {
             modelId: tokenizerModelId,
             to: tokenizerDir,
             additionalFiles: ["vocab.json", "merges.txt", "tokenizer_config.json"],
+            skipAutoWeights: true,
             useBackgroundSession: useBackgroundSession
         )
 

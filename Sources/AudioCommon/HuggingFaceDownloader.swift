@@ -72,20 +72,24 @@ public enum HuggingFaceDownloader {
     /// - Always includes `config.json`
     /// - If `additionalFiles` doesn't contain `.safetensors` files, adds `*.safetensors`
     ///   and `model.safetensors.index.json` to discover sharded weights automatically
+    /// - Set `skipAutoWeights` to only download `additionalFiles` + `config.json`
     /// - All entries in `additionalFiles` are added as-is (they work as glob patterns)
     public static func downloadWeights(
         modelId: String,
         to directory: URL,
         additionalFiles: [String] = [],
+        skipAutoWeights: Bool = false,
         useBackgroundSession: Bool = false,
         progressHandler: ((Double) -> Void)? = nil
     ) async throws {
         var globs: [String] = ["config.json"]
 
-        let hasExplicitWeights = additionalFiles.contains { $0.hasSuffix(".safetensors") }
-        if !hasExplicitWeights {
-            globs.append("*.safetensors")
-            globs.append("model.safetensors.index.json")
+        if !skipAutoWeights {
+            let hasExplicitWeights = additionalFiles.contains { $0.hasSuffix(".safetensors") }
+            if !hasExplicitWeights {
+                globs.append("*.safetensors")
+                globs.append("model.safetensors.index.json")
+            }
         }
         for file in additionalFiles where !globs.contains(file) {
             globs.append(file)
